@@ -1,0 +1,117 @@
+"""Full pose graph seed (~25 poses, ~60 transitions)."""
+
+from __future__ import annotations
+
+# slug, name, tags, difficulty, default_hold_seconds
+POSES: list[tuple[str, str, list[str], int, int]] = [
+    # Anchors / sun salutation
+    ("mountain_pose", "Mountain Pose", ["standing", "centering"], 1, 60),
+    ("forward_fold", "Forward Fold", ["forward_fold", "standing"], 1, 45),
+    ("half_lift", "Half Lift", ["forward_fold", "standing"], 1, 30),
+    ("plank", "Plank", ["core", "strength"], 2, 30),
+    ("chaturanga", "Chaturanga", ["strength", "core"], 3, 15),
+    ("upward_dog", "Upward-Facing Dog", ["backbend"], 2, 30),
+    ("downward_dog", "Downward-Facing Dog", ["forward_fold", "inversion"], 2, 60),
+    ("childs_pose", "Child's Pose", ["restorative", "forward_fold"], 1, 60),
+    ("savasana", "Savasana", ["restorative"], 1, 180),
+    # Standing
+    ("warrior_1", "Warrior I", ["standing", "hip_opener"], 2, 45),
+    ("warrior_2", "Warrior II", ["standing", "hip_opener"], 2, 45),
+    ("warrior_3", "Warrior III", ["standing", "balance"], 3, 30),
+    ("triangle", "Triangle Pose", ["standing", "hip_opener"], 2, 45),
+    ("chair", "Chair Pose", ["standing", "strength"], 2, 40),
+    ("tree_pose", "Tree Pose", ["standing", "balance"], 2, 45),
+    ("low_lunge", "Low Lunge", ["standing", "hip_opener"], 2, 45),
+    # Backbends
+    ("cobra", "Cobra Pose", ["backbend"], 1, 30),
+    ("locust", "Locust Pose", ["backbend", "strength"], 2, 30),
+    ("bridge", "Bridge Pose", ["backbend"], 2, 45),
+    # Seated / hip
+    ("staff_pose", "Staff Pose", ["seated", "centering"], 1, 30),
+    ("seated_forward_fold", "Seated Forward Fold", ["seated", "forward_fold"], 1, 60),
+    ("pigeon_prep", "Pigeon Prep", ["hip_opener", "seated"], 2, 60),
+    # Misc
+    ("cat_cow", "Cat-Cow", ["twist", "warmup"], 1, 45),
+    ("dolphin", "Dolphin Pose", ["inversion", "strength"], 3, 40),
+    ("legs_up_wall", "Legs Up the Wall", ["restorative", "inversion"], 1, 120),
+]
+
+# from_slug -> to_slug (directed edges)
+TRANSITIONS: list[tuple[str, str]] = [
+    # --- Sun salutation core ---
+    ("mountain_pose", "forward_fold"),
+    ("mountain_pose", "chair"),
+    ("mountain_pose", "tree_pose"),
+    ("mountain_pose", "cat_cow"),
+    ("forward_fold", "half_lift"),
+    ("forward_fold", "plank"),
+    ("half_lift", "forward_fold"),
+    ("half_lift", "plank"),
+    ("plank", "chaturanga"),
+    ("plank", "downward_dog"),
+    ("chaturanga", "upward_dog"),
+    ("chaturanga", "cobra"),
+    ("upward_dog", "downward_dog"),
+    ("downward_dog", "plank"),
+    ("downward_dog", "forward_fold"),
+    ("downward_dog", "mountain_pose"),
+    ("downward_dog", "low_lunge"),
+    ("downward_dog", "warrior_1"),
+    ("downward_dog", "dolphin"),
+    ("downward_dog", "childs_pose"),
+    # --- Standing family ---
+    ("chair", "mountain_pose"),
+    ("chair", "forward_fold"),
+    ("tree_pose", "mountain_pose"),
+    ("tree_pose", "warrior_3"),
+    ("low_lunge", "warrior_1"),
+    ("low_lunge", "downward_dog"),
+    ("low_lunge", "pigeon_prep"),
+    ("warrior_1", "warrior_2"),
+    ("warrior_1", "warrior_3"),
+    ("warrior_1", "downward_dog"),
+    ("warrior_2", "warrior_1"),
+    ("warrior_2", "triangle"),
+    ("warrior_2", "warrior_3"),
+    ("warrior_2", "downward_dog"),
+    ("triangle", "warrior_2"),
+    ("triangle", "forward_fold"),
+    ("warrior_3", "warrior_1"),
+    ("warrior_3", "mountain_pose"),
+    ("warrior_3", "tree_pose"),
+    # --- Floor / backbends ---
+    ("plank", "cobra"),
+    ("cobra", "downward_dog"),
+    ("cobra", "childs_pose"),
+    ("cobra", "locust"),
+    ("locust", "cobra"),
+    ("locust", "childs_pose"),
+    ("bridge", "staff_pose"),
+    ("bridge", "legs_up_wall"),
+    ("bridge", "savasana"),
+    # --- Seated / hip ---
+    ("staff_pose", "seated_forward_fold"),
+    ("staff_pose", "bridge"),
+    ("staff_pose", "pigeon_prep"),
+    ("seated_forward_fold", "staff_pose"),
+    ("seated_forward_fold", "savasana"),
+    ("pigeon_prep", "downward_dog"),
+    ("pigeon_prep", "childs_pose"),
+    ("pigeon_prep", "staff_pose"),
+    # --- Warmup / restorative ---
+    ("cat_cow", "childs_pose"),
+    ("cat_cow", "downward_dog"),
+    ("cat_cow", "plank"),
+    ("dolphin", "downward_dog"),
+    ("dolphin", "childs_pose"),
+    ("childs_pose", "downward_dog"),
+    ("childs_pose", "cat_cow"),
+    ("childs_pose", "staff_pose"),
+    ("childs_pose", "savasana"),
+    ("legs_up_wall", "savasana"),
+    ("legs_up_wall", "bridge"),
+    # --- Paths into savasana ---
+    ("mountain_pose", "savasana"),
+    ("downward_dog", "savasana"),
+    ("downward_dog", "legs_up_wall"),
+]
