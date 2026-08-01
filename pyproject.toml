@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "asana-architect"
+version = "0.1.0"
+description = "Agent-assisted yoga sequence builder from natural-language prompts"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "typer>=0.12.0",
+    "sqlalchemy>=2.0.0",
+    "pydantic>=2.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+asana-architect = "asana_architect.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["asana_architect*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
