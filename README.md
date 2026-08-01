@@ -104,7 +104,3 @@ tests/
 ```bash
 pytest -v
 ```
-
-## Resume one-liner
-
-> Built Asana Architect — an agent-assisted yoga sequence CLI: NL prompts → structured intent → graph-constrained sequence generation (Python, SQLite, Ollama).
