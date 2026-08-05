@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Asana Architect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #1c241c;
+      --muted: #5c6b5c;
+      --leaf: #2f5d3a;
+      --leaf-deep: #1e3d26;
+      --mat: #e8efe4;
+      --mat-deep: #d4e0ce;
+      --sand: #f4f1ea;
+      --line: rgba(28, 36, 28, 0.12);
+      --danger: #8b2e2e;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Source Sans 3", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 600px at 10% -10%, #f7faf5 0%, transparent 55%),
+        radial-gradient(900px 500px at 100% 0%, #eef5ea 0%, transparent 50%),
+        linear-gradient(180deg, var(--sand) 0%, var(--mat) 100%);
+    }
+
+    main {
+      width: min(720px, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 4.5rem 0 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+      min-height: 100vh;
+    }
+
+    header h1 {
+      margin: 0;
+      font-family: Fraunces, Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(2.4rem, 6vw, 3.4rem);
+      letter-spacing: -0.03em;
+      color: var(--leaf-deep);
+      line-height: 1.05;
+    }
+
+    header p {
+      margin: 0.65rem 0 0;
+      max-width: 34rem;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.45;
+    }
+
+    .composer {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: auto;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 7.5rem;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      font: inherit;
+      font-size: 1.05rem;
+      line-height: 1.45;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    textarea:focus {
+      border-color: rgba(47, 93, 58, 0.45);
+      box-shadow: 0 0 0 3px rgba(47, 93, 58, 0.12);
+    }
+
+    .hint {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .hint kbd {
+      font: inherit;
+      font-size: 0.82rem;
+      padding: 0.1rem 0.4rem;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .result {
+      display: none;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.55);
+      padding: 1.15rem 1.25rem;
+      animation: rise 0.28s ease;
+    }
+
+    .result.visible { display: block; }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      margin-bottom: 0.85rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .meta strong {
+      color: var(--leaf);
+      font-weight: 600;
+    }
+
+    .sequence {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: "Source Sans 3", ui-monospace, monospace;
+      font-size: 0.98rem;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .error {
+      display: none;
+      color: var(--danger);
+      background: rgba(139, 46, 46, 0.06);
+      border: 1px solid rgba(139, 46, 46, 0.18);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      font-size: 0.95rem;
+    }
+
+    .error.visible { display: block; }
+
+    .loading {
+      display: none;
+      color: var(--leaf);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .loading.visible { display: block; }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      main { padding-top: 2.5rem; }
+      textarea { min-height: 6.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Asana Architect</h1>
+      <p>Describe your practice. Press Enter to build a valid, timed sequence.</p>
+    </header>
+
+    <section id="result" class="result" aria-live="polite">
+      <div class="meta">
+        <span>Provider: <strong id="provider"></strong></span>
+        <span id="intent-summary"></span>
+      </div>
+      <pre id="sequence" class="sequence"></pre>
+    </section>
+
+    <p id="error" class="error" role="alert"></p>
+    <p id="loading" class="loading">Architecting your flow…</p>
+
+    <form id="composer" class="composer">
+      <label for="prompt">Your practice</label>
+      <textarea
+        id="prompt"
+        name="prompt"
+        placeholder="e.g. 20 minute gentle flow with hip openers"
+        autofocus
+      ></textarea>
+      <p class="hint"><kbd>Enter</kbd> to generate · <kbd>Shift</kbd>+<kbd>Enter</kbd> for a new line</p>
+    </form>
+  </main>
+
+  <script>
+    const form = document.getElementById("composer");
+    const promptEl = document.getElementById("prompt");
+    const resultEl = document.getElementById("result");
+    const providerEl = document.getElementById("provider");
+    const intentEl = document.getElementById("intent-summary");
+    const sequenceEl = document.getElementById("sequence");
+    const errorEl = document.getElementById("error");
+    const loadingEl = document.getElementById("loading");
+
+    let busy = false;
+
+    function setBusy(next) {
+      busy = next;
+      promptEl.disabled = next;
+      loadingEl.classList.toggle("visible", next);
+    }
+
+    function showError(message) {
+      errorEl.textContent = message;
+      errorEl.classList.add("visible");
+      resultEl.classList.remove("visible");
+    }
+
+    function showResult(data) {
+      errorEl.classList.remove("visible");
+      providerEl.textContent = data.provider;
+      const intent = data.intent || {};
+      const tags = (intent.focus_tags || []).join(", ") || "general";
+      intentEl.textContent = `${intent.target_duration_minutes || "?"} min · focus: ${tags} · difficulty ≤ ${intent.difficulty_max ?? "?"}`;
+      sequenceEl.textContent = data.sequence;
+      resultEl.classList.add("visible");
+    }
+
+    async function generate() {
+      const prompt = promptEl.value.trim();
+      if (!prompt || busy) return;
+
+      setBusy(true);
+      errorEl.classList.remove("visible");
+
+      try {
+        const response = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt }),
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const detail = payload.detail;
+          const message = typeof detail === "string"
+            ? detail
+            : Array.isArray(detail)
+              ? detail.map((d) => d.msg || JSON.stringify(d)).join("; ")
+              : "Could not generate a flow.";
+          showError(message);
+          return;
+        }
+        showResult(payload);
+      } catch (err) {
+        showError("Network error — is the server running?");
+      } finally {
+        setBusy(false);
+        promptEl.focus();
+      }
+    }
+
+    promptEl.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        generate();
+      }
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      generate();
+    });
+  </script>
+</body>
+</html>
