@@ -6,10 +6,10 @@ from sqlalchemy import select
 from asana_architect.db import get_session_factory, init_db
 from asana_architect.flow_engine import FlowBuildError, build_flow
 from asana_architect.formatter import format_sequence
-from asana_architect.llm.intent import IntentParseError, parse_prompt_to_intent
 from asana_architect.models import Pose, Transition
 from asana_architect.schemas import FlowIntent
 from asana_architect.seed.loader import seed_database
+from asana_architect.service import GenerateError, generate_from_prompt
 
 app = typer.Typer(
     help="Asana Architect — agent-assisted yoga sequence builder.",
@@ -119,24 +119,37 @@ def generate(
 ) -> None:
     """Generate a flow from a natural-language prompt (Ollama if available, else heuristic)."""
     try:
-        parsed = parse_prompt_to_intent(prompt)
-    except (IntentParseError, ValueError) as exc:
-        typer.echo(f"Could not parse prompt: {exc}")
+        result = generate_from_prompt(prompt)
+    except GenerateError as exc:
+        typer.echo(str(exc))
         raise typer.Exit(code=1) from exc
 
-    init_db()
-    session = get_session_factory()()
+    typer.echo(f"# provider: {result.provider}")
+    if show_intent:
+        typer.echo(f"# intent: {result.intent.model_dump_json()}")
+    typer.echo(result.sequence)
+
+
+@app.command()
+def serve(
+    host: str = typer.Option("127.0.0.1", "--host", help="Bind host"),
+    port: int = typer.Option(8000, "--port", "-p", help="Bind port"),
+    reload: bool = typer.Option(False, "--reload", help="Auto-reload on code changes"),
+) -> None:
+    """Start the local chat UI (FastAPI + uvicorn)."""
     try:
-        steps = build_flow(session, parsed.intent)
-        typer.echo(f"# provider: {parsed.provider}")
-        if show_intent:
-            typer.echo(f"# intent: {parsed.intent.model_dump_json()}")
-        typer.echo(format_sequence(steps, include_total=True))
-    except FlowBuildError as exc:
-        typer.echo(f"Could not build flow: {exc}")
+        import uvicorn
+    except ImportError as exc:
+        typer.echo("Install web deps first: pip install -e \".[web]\"")
         raise typer.Exit(code=1) from exc
-    finally:
-        session.close()
+
+    typer.echo(f"Asana Architect UI → http://{host}:{port}")
+    uvicorn.run(
+        "asana_architect.web.app:app",
+        host=host,
+        port=port,
+        reload=reload,
+    )
 
 
 if __name__ == "__main__":

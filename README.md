@@ -2,7 +2,7 @@
 
 **Describe your practice. Asana Architect builds the sequence.**
 
-Agent-assisted yoga sequence CLI: natural-language prompts → structured intent → graph-constrained sequence generation (Python, SQLite, Ollama).
+Agent-assisted yoga sequence CLI (and chat UI): natural-language prompts → structured intent → graph-constrained sequence generation (Python, SQLite, Ollama).
 
 ## Why this exists
 
@@ -20,6 +20,20 @@ python3.12 -m venv .venv   # or python3 -m venv .venv if 3.11+
 source .venv/bin/activate
 pip install -e ".[dev]"
 asana-architect seed
+```
+
+### Chat UI
+
+```bash
+asana-architect serve
+# open http://127.0.0.1:8000
+# type a prompt, press Enter
+```
+
+Or:
+
+```bash
+uvicorn asana_architect.web.app:app --reload
 ```
 
 ### Optional: Ollama (local LLM)
@@ -52,6 +66,9 @@ asana-architect build --duration 30 --focus backbend
 asana-architect generate "20 minute gentle flow with hip openers" --show-intent
 asana-architect generate "45 minute flow focused on backbends, intermediate"
 asana-architect generate "10 minute morning balance practice"
+
+# Local chat UI
+asana-architect serve --port 8000
 ```
 
 ### Example output
@@ -83,6 +100,7 @@ flowchart LR
 | **Intent parser** | NL → `FlowIntent` (duration, focus tags, difficulty) |
 | **Flow engine** | Greedy warm-up → main → cool-down walk; validates every edge |
 | **Formatter** | Collapses repeats: `tree_pose (x3, 1m each)` |
+| **Chat UI** | FastAPI page: prompt box → `POST /api/generate` → sequence on screen |
 
 **Design choice:** the LLM never invents the sequence. It only extracts intent. The graph solver guarantees transitions are valid.
 
@@ -91,11 +109,13 @@ flowchart LR
 ```text
 asana_architect/
   cli.py              # Typer CLI
+  service.py          # Shared generate pipeline
   models.py           # Pose, Transition
   flow_engine.py      # Graph walk
   formatter.py        # Pretty sequence string
   llm/                # Ollama + heuristic intent parsers
   seed/data.py        # Pose + transition seed
+  web/                # FastAPI chat UI
 tests/
 ```
 
